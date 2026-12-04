@@ -1,0 +1,7 @@
+{
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --check app.js && node --check nutrition.js && node nutrition.test.mjs"
+  }
+}
