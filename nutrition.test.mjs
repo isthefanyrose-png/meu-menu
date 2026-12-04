@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import {recipes,target,week,portions,groceries,estimateCost} from './nutrition.js';
+assert.equal(recipes.length,123);
+assert.equal(week(42).length,7);
+assert.ok(week(42).every(d=>d.length===4));
+assert.ok(week(42,['frango']).flat().every(r=>r[2].every(x=>x.split('|')[0]!=='frango')));
+const kcal=target({weight:79,height:169,age:25,sex:'f',activity:1.375});
+assert.ok(kcal>1200);
+assert.ok(Math.abs(portions(week(42)[0],kcal).reduce((s,x)=>s+x.macros[0],0)-kcal)<=3);
+const days=week(42), need=groceries(days,[kcal]);
+assert.ok(need.length>0);
+const item=need[0];assert.ok(!groceries(days,[kcal],[{label:item.ingredient,unit:item.unit,quantity:item.quantity+1}]).some(x=>x.ingredient===item.ingredient&&x.unit===item.unit));
+const cost=estimateCost([{ingredient:'arroz',unit:'g',quantity:2500,label:'arroz'}],[{ingredient:'arroz',unit:'g',quantity:1000,store:'A',amount:6},{ingredient:'arroz',unit:'g',quantity:5000,store:'A',amount:25}]);assert.equal(cost.total,18);
+assert.equal(estimateCost([{ingredient:'arroz',unit:'g',quantity:2500,label:'arroz'}],[]).missing.length,1);
+console.log('Nutrition tests passed');
